@@ -1,47 +1,47 @@
 # vujadinovic.github.io
 
-Lični sajt: spisak tekstova (writings) na početnoj strani i stranica „about“. Pravljen je u Astru, a objavljuje se na GitHub Pages na adresi https://vujadinovic.github.io.
+Personal site: a list of writings on the home page and an "about" page. Built with Astro and published on GitHub Pages at https://vujadinovic.github.io.
 
-Sav tekst je u `src/content/`. Za izmenu teksta ili novi post menjaš jedan Markdown ili YAML fajl, nikad komponentu.
+All text lives in `src/content/`. To change text or add a post, you edit one Markdown or YAML file, never a component.
 
-| šta | gde |
+| what | where |
 |---|---|
-| ime, mejl, linkovi, `show_talks` | `src/content/site.yaml` |
-| stranica „about“ (`/about/`) | `src/content/about.md` |
-| opis početne strane (`subtitle`) i poruka kad nema postova (`empty`) | `src/content/pages/blog.md` |
-| projekti i istraživanje | `src/content/projects/*.md` |
-| postovi | `src/content/blog/*.md` |
-| ilustracije | `src/assets/illustrations/*.svg` |
-| CV i fotografija | `public/cv.pdf`, `src/assets/stefan.jpg` |
+| name, email, links, `show_talks` | `src/content/site.yaml` |
+| "about" page (`/about/`) | `src/content/about.md` |
+| home page description (`subtitle`) and the message shown when there are no posts (`empty`) | `src/content/pages/blog.md` |
+| projects and research | `src/content/projects/*.md` |
+| posts | `src/content/blog/*.md` |
+| illustrations | `src/assets/illustrations/*.svg` |
+| CV and photo | `public/cv.pdf`, `src/assets/stefan.jpg` |
 
-## Pokretanje dev servera
+## Running the dev server
 
-Treba ti Node 22.23.4 ili noviji (na Fedori: `sudo dnf install nodejs24 nodejs24-npm`).
+You need Node 22.23.4 or newer (on Fedora: `sudo dnf install nodejs24 nodejs24-npm`).
 
 ```bash
-npm install        # samo prvi put i posle promene zavisnosti
-npm run dev        # sajt je na http://localhost:4321
-npx astro dev stop # gasi dev server
+npm install        # first time only, and after dependency changes
+npm run dev        # the site is at http://localhost:4321
+npx astro dev stop # stops the dev server
 ```
 
-Dev server prikazuje i postove sa `draft: true`. Produkcijski sajt ih ne prikazuje.
+The dev server also shows posts with `draft: true`. The production site does not.
 
-Da vidiš tačno ono što ide na internet:
+To see exactly what goes online:
 
 ```bash
-npm run build      # mora da prođe bez grešaka i upozorenja
+npm run build      # must finish without errors or warnings
 npm run preview
 ```
 
-## Novi post
+## New post
 
-Napravi fajl `src/content/blog/<slug>.md`. Ime fajla postaje adresa: `/blog/<slug>/`.
+Create `src/content/blog/<slug>.md`. The file name becomes the address: `/blog/<slug>/`.
 
 ```markdown
 ---
-title: Naslov posta
-description: Jedna rečenica za karticu na blogu, RSS i pretragu.
-lead: Jedna ili dve rečenice kojima post počinje.
+title: Post title
+description: One sentence for the writings list, RSS and search.
+lead: One or two sentences that open the post.
 category: statistics
 tags: [bayes, PyMC]
 date: 2027-01-15
@@ -51,63 +51,63 @@ cover: ab-densities.svg
 code: https://github.com/vujadinovic/repo
 ---
 
-## Prvi naslov
+## First heading
 
-Tekst posta.
+Post text.
 ```
 
-- `cover` nije obavezan. To je ime fajla iz `src/assets/illustrations/`. Najnoviji post ga prikazuje na početnoj strani, sa potpisom „VIEW A · …“.
-- `description` je kratak opis ispod naslova najnovijeg posta, u RSS-u i u pretrazi. `lead` je prvi pasus posta.
-- `code` nije obavezan. Ako postoji, ispod metapodataka se pojavljuje link na kod.
-- `featured` se više ne koristi u dizajnu. Na vrhu početne strane je uvek najnoviji post.
-- Naslovi `##` se sami numerišu („1 THE PROBLEM“).
-- Matematika: `$x$` u tekstu, a `$$ ... $$` u posebnom redu (formule se same numerišu).
-- Fusnote: `tekst[^1]` u tekstu i `[^1]: objašnjenje` na kraju fajla. Na kraju posta se pojavljuje odeljak „Notes“.
-- Dodatna polja, sva opciona:
+- `cover` is optional. It is a file name from `src/assets/illustrations/`. The latest post shows it on the home page, with the caption "VIEW A · …".
+- `description` is the short text under the latest post's title, in RSS and in search. `lead` is the first paragraph of the post.
+- `code` is optional. If set, a link to the code appears under the metadata.
+- `featured` is no longer used in the design. The top of the home page always shows the latest post.
+- `##` headings are numbered automatically ("1 THE PROBLEM").
+- Math: `$x$` inline, and `$$ ... $$` on its own line (display equations are numbered automatically).
+- Footnotes: `text[^1]` in the text and `[^1]: explanation` at the end of the file. A "Notes" section appears at the end of the post.
+- Extra fields, all optional:
 
   ```yaml
-  topic: statistics          # ako ga nema, koristi se category
-  reading_time: 12           # u minutima; ako ga nema, računa se iz teksta
-  cover_caption: E[N] = t · exp(xβ)   # potpis ispod cover slike
-  revision: B                # ako ga nema: poslednji iz revisions, inače A
-  revisions:                 # tabela revizija na kraju posta; bez ovoga je nema
+  topic: statistics          # falls back to category
+  reading_time: 12           # in minutes; computed from the text if missing
+  cover_caption: E[N] = t · exp(xβ)   # caption under the cover image
+  revision: B                # if missing: the last one from revisions, otherwise A
+  revisions:                 # revision table at the end of the post; none without this
     - rev: A
       description: First issue
       date: 2026-11-01
   ```
-- Kod sa imenom fajla u zaglavlju:
+- Code with a file name in the header:
 
   ````markdown
   ```python title="deepar/train.py"
-  print("zdravo")
+  print("hello")
   ```
   ````
 
-- Slika sa potpisom: `![opis slike](ime.svg "fig. 1: potpis ispod slike")`. Ako je `ime.svg` u `src/assets/illustrations/`, slika se ubacuje u tekst u tankom okviru.
+- Image with a caption: `![image description](name.svg "fig. 1: caption under the image")`. If `name.svg` is in `src/assets/illustrations/`, the image is inlined in the text inside a thin frame.
 
-## Objavljivanje drafta
+## Publishing a draft
 
-1. U postu promeni `draft: true` u `draft: false` i proveri `date`.
-2. Proveri lokalno: `npm run build`.
-3. Pošalji izmenu:
+1. In the post, change `draft: true` to `draft: false` and check `date`.
+2. Check locally: `npm run build`.
+3. Push the change:
 
    ```bash
    git add src/content/blog/<slug>.md
-   git commit -m "Publish <naslov>"
+   git commit -m "Publish <title>"
    git push
    ```
 
-GitHub Actions za par minuta objavi sajt. Post se tada pojavljuje na početnoj strani, u RSS-u i u sitemap-u.
+GitHub Actions publishes the site within a few minutes. The post then appears on the home page, in RSS and in the sitemap.
 
-## Novi projekat
+## New project
 
-Stranica „projects & research“ trenutno nije deo sajta: fajl je `src/pages/projects/_index.astro`, a Astro preskače fajlove čije ime počinje sa `_`. Sadržaj u `src/content/projects/` je sačuvan. Da je vratiš, preimenuj fajl u `index.astro`, ali tada joj treba i nov izgled.
+The "projects & research" page is currently not part of the site: the file is `src/pages/projects/_index.astro`, and Astro skips files whose names start with `_`. The content in `src/content/projects/` is kept. To bring the page back, rename the file to `index.astro`, but it will also need a new design.
 
-Napravi fajl `src/content/projects/<ime>.md`:
+Create `src/content/projects/<name>.md`:
 
 ```markdown
 ---
-title: Naziv projekta
+title: Project name
 group: projects
 order: 4
 cover: extra-qq-plot.svg
@@ -122,36 +122,36 @@ links:
     url: https://github.com/vujadinovic/repo
 ---
 
-Kratak opis projekta.
+Short project description.
 ```
 
-- `group` je `research` ili `projects`. Na stranici prvo ide „research“, pa „projects“.
-- `order` određuje redosled unutar grupe (manji broj ide prvi).
-- `metadata` prima bilo koje ključeve, redom kojim su napisani. Lista (`[a, b]`) postaje tagovi. `status: finished` dobija pun kružić, a svaki drugi status prazan.
-- `links` se prikazuju kao linkovi. Ako su svi na GitHub-u, red se zove `code:`, inače `links:`.
-- `hidden: true` sklanja projekat sa sajta, a fajl ostaje.
-- Datume piši pod navodnicima (`"2027"`), da ih YAML ne pretvori u broj.
+- `group` is `research` or `projects`. The page lists "research" first, then "projects".
+- `order` sets the order within a group (lower numbers first).
+- `metadata` takes any keys, in the order they are written. A list (`[a, b]`) becomes tags. `status: finished` gets a filled circle, any other status an empty one.
+- `links` are shown as links. If they all point to GitHub, the row is called `code:`, otherwise `links:`.
+- `hidden: true` removes the project from the site while keeping the file.
+- Put dates in quotes (`"2027"`) so YAML does not turn them into numbers.
 
-## Prikaz sekcije „talks“
+## Showing the "talks" section
 
-U `src/content/site.yaml` stavi `show_talks: true`. Tada se:
+Set `show_talks: true` in `src/content/site.yaml`. Then:
 
-- na stranici „about“ pojavljuje „/ talks and writing“ sa stavkama iz `talks` u `about.md`;
-- na stranici „projects“ pojavljuju stavke sa `talk: true`, ali samo ako nemaju `hidden: true`.
+- the "about" page shows "/ talks and writing" with the items from `talks` in `about.md`;
+- the "projects" page shows items with `talk: true`, but only if they do not have `hidden: true`.
 
-## Nova ilustracija za naslovnu sliku
+## New cover illustration
 
-Pitaj Claude Code, na primer:
+Ask Claude Code, for example:
 
-> Napravi novu cover ilustraciju za post „Bayesian A/B testing“: dve beta raspodele posteriora koje se preklapaju, sa istaknutom razlikom. Prati pravila za ilustracije iz CLAUDE.md i postojeće fajlove u src/assets/illustrations/. Sačuvaj kao src/assets/illustrations/bayes-ab-posteriors.svg i stavi je u cover posta.
+> Make a new cover illustration for the post "Bayesian A/B testing": two overlapping beta posterior distributions, with the difference highlighted. Follow the illustration rules in CLAUDE.md and the existing files in src/assets/illustrations/. Save it as src/assets/illustrations/bayes-ab-posteriors.svg and set it as the post's cover.
 
-Pravila iz CLAUDE.md važe za svaku ilustraciju: providna pozadina, tanke linije u boji `#EDEDEF`, tačno jedan istaknut element u boji `#64A8FF` i bez reči u slici. Sajt te boje sam pretvara u crnu i crvenu. Pre objave pogledaj ilustraciju u `npm run dev`.
+The rules in CLAUDE.md apply to every illustration: transparent background, thin lines in `#EDEDEF`, exactly one highlighted element in `#64A8FF`, and no words in the image. The site recolors these to black and red. Check the illustration in `npm run dev` before publishing.
 
-Ako izmeniš ilustraciju koja je ubačena u tekst posta, a dev server i dalje prikazuje staru, ugasi ga, obriši keš (`rm -rf .astro node_modules/.astro`) i pokreni ponovo. Na GitHub-u se sajt uvek gradi bez keša.
+If you change an illustration that is inlined in a post and the dev server still shows the old one, stop it, clear the cache (`rm -rf .astro node_modules/.astro`) and start it again. On GitHub the site is always built without a cache.
 
-## Placeholder-i koje treba popuniti
+## Placeholders to fill in
 
-- `[LINKEDIN_URL]` u `src/content/site.yaml`. Dok je placeholder, na „about“ u redu „Elsewhere“ stoji `[TODO: LinkedIn]`. Kad upišeš pravi URL, tu se pojavljuje link.
-- `[YEAR]` u `src/content/projects/deepar.md` (`metadata.date`).
-- `[ABSTRACT_PDF_URL]` u `src/content/projects/interpretable-ml-review-abstract.md` (stavka je trenutno skrivena).
-- `[...]` u postovima iz `src/content/blog/` (`description`, `lead` i tekst).
+- `[LINKEDIN_URL]` in `src/content/site.yaml`. While it is a placeholder, the "Elsewhere" row on "about" shows `[TODO: LinkedIn]`. Once you enter the real URL, a link appears there.
+- `[YEAR]` in `src/content/projects/deepar.md` (`metadata.date`).
+- `[ABSTRACT_PDF_URL]` in `src/content/projects/interpretable-ml-review-abstract.md` (the item is currently hidden).
+- `[...]` in the posts in `src/content/blog/` (`description`, `lead` and body text).
