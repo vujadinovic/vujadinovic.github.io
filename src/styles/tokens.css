@@ -1,34 +1,20 @@
 :root {
-  --bg: #0F1011;
-  --surface: #17181A;
-  --media: #131416;
-  --line: #222428;
-  --line-strong: #2A2C30;
-  --line-soft: #1E2023;
-  --tag-border: #34363B;
-  --text: #DDE5F0;
-  --text-hover: #EBF1F8;
-  --text-article: #C9CCD1;
-  --text-body: #A3A8B0;
-  --text-muted: #8A8F98;
-  --text-tag: #C4C8CE;
-  --display: #9AB4DC;
-  --quote-bar: #3A3C41;
-  --mark: #4A4D52;
-  --accent: #64A8FF;
-  --code-text: #D6D9DE;
+  --page: #ECEBE6;
+  --sheet: #FFFFFF;
+  --ink: #111111;
+  --muted: #555555;
+  --body: #2B2B2B;
+  --line: #8C8C8C;
+  --grid: #E2E2E2;
+  --accent: #B91C1C;
+  --code-bg: #F7F6F3;
 
-  --font-sans: 'Schibsted Grotesk', system-ui, sans-serif;
+  --font-label: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --font-math: 'STIX Two Text', 'Times New Roman', serif;
 
-  --radius-tag: 3px;
-  --radius-chip: 4px;
-  --radius-button: 8px;
-  --radius-card: 10px;
+  --sheet-max: 1360px;
+  --content-max: 720px;
 
-  --page-max: 870px;
-  --gutter: 24px;
-
-  color-scheme: dark;
+  color-scheme: light;
 }

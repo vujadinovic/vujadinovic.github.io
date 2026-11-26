@@ -1,14 +1,14 @@
 # vujadinovic.github.io
 
-Lični sajt: o meni, projekti i istraživanje, blog. Pravljen je u Astru, a objavljuje se na GitHub Pages na adresi https://vujadinovic.github.io.
+Lični sajt: spisak tekstova (writings) na početnoj strani i stranica „about“. Pravljen je u Astru, a objavljuje se na GitHub Pages na adresi https://vujadinovic.github.io.
 
 Sav tekst je u `src/content/`. Za izmenu teksta ili novi post menjaš jedan Markdown ili YAML fajl, nikad komponentu.
 
 | šta | gde |
 |---|---|
 | ime, mejl, linkovi, `show_talks` | `src/content/site.yaml` |
-| stranica „about“ | `src/content/about.md` |
-| naslov i podnaslov stranica „projects“ i „blog“ | `src/content/pages/projects.md`, `src/content/pages/blog.md` |
+| stranica „about“ (`/about/`) | `src/content/about.md` |
+| opis početne strane (`subtitle`) i poruka kad nema postova (`empty`) | `src/content/pages/blog.md` |
 | projekti i istraživanje | `src/content/projects/*.md` |
 | postovi | `src/content/blog/*.md` |
 | ilustracije | `src/assets/illustrations/*.svg` |
@@ -56,11 +56,25 @@ code: https://github.com/vujadinovic/repo
 Tekst posta.
 ```
 
-- `cover` je ime fajla iz `src/assets/illustrations/`.
-- `featured: true` stavlja post među dva istaknuta na vrhu bloga.
-- `code` nije obavezan. Ako postoji, u metapodacima se pojavljuje link na kod.
-- Naslovi `##` automatski čine sadržaj („/ contents“) sa leve strane.
+- `cover` nije obavezan. To je ime fajla iz `src/assets/illustrations/`. Najnoviji post ga prikazuje na početnoj strani, sa potpisom „VIEW A · …“.
+- `description` je kratak opis ispod naslova najnovijeg posta, u RSS-u i u pretrazi. `lead` je prvi pasus posta.
+- `code` nije obavezan. Ako postoji, ispod metapodataka se pojavljuje link na kod.
+- `featured` se više ne koristi u dizajnu. Na vrhu početne strane je uvek najnoviji post.
+- Naslovi `##` se sami numerišu („1 THE PROBLEM“).
 - Matematika: `$x$` u tekstu, a `$$ ... $$` u posebnom redu (formule se same numerišu).
+- Fusnote: `tekst[^1]` u tekstu i `[^1]: objašnjenje` na kraju fajla. Na kraju posta se pojavljuje odeljak „Notes“.
+- Dodatna polja, sva opciona:
+
+  ```yaml
+  topic: statistics          # ako ga nema, koristi se category
+  reading_time: 12           # u minutima; ako ga nema, računa se iz teksta
+  cover_caption: E[N] = t · exp(xβ)   # potpis ispod cover slike
+  revision: B                # ako ga nema: poslednji iz revisions, inače A
+  revisions:                 # tabela revizija na kraju posta; bez ovoga je nema
+    - rev: A
+      description: First issue
+      date: 2026-11-01
+  ```
 - Kod sa imenom fajla u zaglavlju:
 
   ````markdown
@@ -69,7 +83,7 @@ Tekst posta.
   ```
   ````
 
-- Slika sa potpisom: `![opis slike](ime.svg "fig. 1: potpis ispod slike")`. Ako je `ime.svg` u `src/assets/illustrations/`, slika se ubacuje u tamni panel kao u dizajnu.
+- Slika sa potpisom: `![opis slike](ime.svg "fig. 1: potpis ispod slike")`. Ako je `ime.svg` u `src/assets/illustrations/`, slika se ubacuje u tekst u tankom okviru.
 
 ## Objavljivanje drafta
 
@@ -83,9 +97,11 @@ Tekst posta.
    git push
    ```
 
-GitHub Actions za par minuta objavi sajt. Post se tada pojavljuje na blogu, u RSS-u i u sitemap-u.
+GitHub Actions za par minuta objavi sajt. Post se tada pojavljuje na početnoj strani, u RSS-u i u sitemap-u.
 
 ## Novi projekat
+
+Stranica „projects & research“ trenutno nije deo sajta: fajl je `src/pages/projects/_index.astro`, a Astro preskače fajlove čije ime počinje sa `_`. Sadržaj u `src/content/projects/` je sačuvan. Da je vratiš, preimenuj fajl u `index.astro`, ali tada joj treba i nov izgled.
 
 Napravi fajl `src/content/projects/<ime>.md`:
 
@@ -129,13 +145,13 @@ Pitaj Claude Code, na primer:
 
 > Napravi novu cover ilustraciju za post „Bayesian A/B testing“: dve beta raspodele posteriora koje se preklapaju, sa istaknutom razlikom. Prati pravila za ilustracije iz CLAUDE.md i postojeće fajlove u src/assets/illustrations/. Sačuvaj kao src/assets/illustrations/bayes-ab-posteriors.svg i stavi je u cover posta.
 
-Pravila iz CLAUDE.md važe za svaku ilustraciju: providna pozadina, tanke svetle linije, tačno jedan istaknut element u boji `#64A8FF` i bez reči u slici. Pre objave pogledaj ilustraciju u `npm run dev`.
+Pravila iz CLAUDE.md važe za svaku ilustraciju: providna pozadina, tanke linije u boji `#EDEDEF`, tačno jedan istaknut element u boji `#64A8FF` i bez reči u slici. Sajt te boje sam pretvara u crnu i crvenu. Pre objave pogledaj ilustraciju u `npm run dev`.
 
 Ako izmeniš ilustraciju koja je ubačena u tekst posta, a dev server i dalje prikazuje staru, ugasi ga, obriši keš (`rm -rf .astro node_modules/.astro`) i pokreni ponovo. Na GitHub-u se sajt uvek gradi bez keša.
 
 ## Placeholder-i koje treba popuniti
 
-- `[LINKEDIN_URL]` u `src/content/site.yaml`. Dok je placeholder, link na LinkedIn se ne prikazuje. Kad upišeš pravi URL, pojaviće se na „about“ i u futeru.
+- `[LINKEDIN_URL]` u `src/content/site.yaml`. Dok je placeholder, na „about“ u redu „Elsewhere“ stoji `[TODO: LinkedIn]`. Kad upišeš pravi URL, tu se pojavljuje link.
 - `[YEAR]` u `src/content/projects/deepar.md` (`metadata.date`).
 - `[ABSTRACT_PDF_URL]` u `src/content/projects/interpretable-ml-review-abstract.md` (stavka je trenutno skrivena).
 - `[...]` u postovima iz `src/content/blog/` (`description`, `lead` i tekst).

@@ -1,81 +1,128 @@
 ---
-import Logo from './Logo.astro';
-import NavChip from './NavChip.astro';
-import { getSite } from '../lib/site';
+interface Props {
+  section: 'writings' | 'about';
+}
 
-const site = await getSite();
-const path = Astro.url.pathname;
-const section = path.startsWith('/projects') ? 'projects' : path.startsWith('/blog') ? 'blog' : path === '/' ? 'about' : '';
+const { section } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const links = [
+  { key: 'about', label: 'About', href: '/about/' },
+  { key: 'writings', label: 'Writings', href: '/' },
+];
+const current = (href: string, key: string) => {
+  if ((href.replace(/\/$/, '') || '/') === path) return 'page';
+  return key === section ? 'true' : undefined;
+};
 ---
 <header class="site-header">
-  <nav aria-label="Main" class="nav">
-    <div class="nav-logo">
-      <Logo />
-    </div>
-    <div class="nav-pages">
-      <NavChip href="/" shortcut="a" label="about" active={section === 'about'} />
-      <NavChip href="/projects/" shortcut="p" label="projects & research" active={section === 'projects'} />
-      <NavChip href="/blog/" shortcut="b" label="blog" active={section === 'blog'} />
-    </div>
-    <div class="nav-external">
-      <NavChip href={site.github} shortcut="g" label="github" />
-      <NavChip href={site.cv} shortcut="c" label="cv" />
-    </div>
+  <div class="mark-cell">
+    <a class="mark" href="/" aria-label="SV — home">SV</a>
+  </div>
+  <nav class="nav" aria-label="Main">
+    {links.map((link) => (
+      <a class="nav-link" href={link.href} aria-current={current(link.href, link.key)}>{link.label}</a>
+    ))}
   </nav>
+  <div class="spacer"></div>
 </header>
 
 <style>
   .site-header {
-    padding: 10px var(--gutter);
-    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: stretch;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .mark-cell {
+    display: flex;
+    align-items: center;
+    padding-left: 20px;
+  }
+
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1.5px solid var(--ink);
+    font-family: var(--font-label);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .mark:hover {
+    color: var(--accent);
   }
 
   .nav {
-    max-width: var(--page-max);
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    display: flex;
+    border-left: 2px solid var(--ink);
+    border-right: 2px solid var(--ink);
+  }
+
+  .nav-link {
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
-  }
-
-  .nav-logo {
-    display: flex;
-  }
-
-  .nav-pages {
-    display: flex;
-    flex-wrap: wrap;
     justify-content: center;
-    gap: 4px;
+    min-width: 120px;
+    min-height: 60px;
+    padding: 0 26px;
+    font-family: var(--font-label);
+    font-size: 19px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--ink);
   }
 
-  .nav-external {
-    display: flex;
-    justify-content: flex-end;
-    gap: 4px;
+  .nav-link + .nav-link {
+    border-left: 2px solid var(--ink);
+  }
+
+  .nav-link:focus-visible {
+    outline-color: currentColor;
+    outline-offset: -6px;
+  }
+
+  .nav-link[aria-current] {
+    background: var(--ink);
+    color: var(--sheet);
+  }
+
+  .nav-link[aria-current]:hover {
+    color: var(--sheet);
   }
 
   @media (max-width: 640px) {
-    .nav {
+    .site-header {
       grid-template-columns: auto 1fr;
-      grid-template-areas:
-        'logo external'
-        'pages pages';
-      row-gap: 10px;
-      column-gap: 8px;
     }
 
-    .nav-logo {
-      grid-area: logo;
+    .mark-cell {
+      padding: 0 12px;
     }
 
-    .nav-external {
-      grid-area: external;
+    .nav {
+      justify-self: end;
+      border-right: 0;
     }
 
-    .nav-pages {
-      grid-area: pages;
+    .nav-link {
+      min-width: 0;
+      min-height: 56px;
+      padding: 0 16px;
+      font-size: 17px;
+      letter-spacing: 0.12em;
+    }
+
+    .spacer {
+      display: none;
     }
   }
 </style>

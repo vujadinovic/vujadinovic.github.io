@@ -12,6 +12,9 @@ export default defineConfig({
   site: 'https://vujadinovic.github.io',
   trailingSlash: 'ignore',
   devToolbar: { enabled: false },
+  redirects: {
+    '/blog': '/',
+  },
   integrations: [mdx(), sitemap()],
   markdown: {
     shikiConfig: {
@@ -21,6 +24,13 @@ export default defineConfig({
     processor: unified({
       remarkPlugins: [remarkMath, remarkFigures],
       rehypePlugins: [rehypeKatex],
+      remarkRehype: {
+        footnoteLabel: 'Notes',
+        footnoteLabelTagName: 'h2',
+        footnoteLabelProperties: { className: ['notes-label'] },
+        footnoteBackContent: '↑',
+        footnoteBackLabel: (index) => `Back to note ${index + 1} in the text`,
+      },
     }),
   },
 });

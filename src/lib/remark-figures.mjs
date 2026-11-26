@@ -17,7 +17,7 @@ function inlineIllustration(image) {
   const label = image.alt ? `role="img" aria-label="${escapeHtml(image.alt)}"` : 'aria-hidden="true"';
   const svg = raw.replace(/\saria-hidden="true"/, '').replace(/^<svg\b/, `<svg ${label}`);
   const caption = image.title ? `<figcaption>${escapeHtml(image.title)}</figcaption>` : '';
-  return { type: 'html', value: `<figure class="figure"><div class="figure-media">${svg}</div>${caption}</figure>` };
+  return { type: 'html', value: `<figure class="figure"><div class="figure-media drawing-media">${svg}</div>${caption}</figure>` };
 }
 
 function captionedImage(image) {

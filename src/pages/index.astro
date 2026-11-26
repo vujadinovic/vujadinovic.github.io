@@ -1,171 +1,196 @@
 ---
-import { Image } from 'astro:assets';
-import { getEntry, render } from 'astro:content';
+import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import PageHero from '../components/PageHero.astro';
-import SectionLabel from '../components/SectionLabel.astro';
-import MetaTable from '../components/MetaTable.astro';
-import MetaRow from '../components/MetaRow.astro';
-import Tag from '../components/Tag.astro';
-import Entry from '../components/Entry.astro';
-import { getSite, isUrl } from '../lib/site';
-import { image } from '../lib/images';
+import Drawing from '../components/Drawing.astro';
+import { getPosts, isoDate, minutes, monthYear, postUrl, topic } from '../lib/posts';
 
-const site = await getSite();
-const about = await getEntry('about', 'about');
-if (!about) throw new Error('src/content/about.md is missing');
-const { Content } = await render(about);
-const data = about.data;
+const page = await getEntry('pages', 'blog');
+if (!page) throw new Error('src/content/pages/blog.md is missing');
 
-const entryGroups = [
-  { label: 'experience', items: data.experience },
-  { label: 'education', items: data.education },
-  { label: 'activities', items: data.activities },
-  { label: 'talks and writing', items: site.show_talks ? data.talks : [] },
-].filter((group) => group.items.length > 0);
+const posts = await getPosts();
+const latest = posts[0];
 ---
-<Base description={data.subtitle}>
-  <PageHero title={data.title} subtitle={data.subtitle} />
-  <div class="columns">
-    <aside class="side">
-      <Image
-        class="portrait"
-        src={image(data.photo)}
-        alt={data.photo_alt}
-        widths={[440, 880]}
-        sizes="(max-width: 480px) calc(100vw - 48px), 440px"
-        loading="eager"
-        fetchpriority="high"
-      />
-      <MetaTable>
-        <MetaRow label="name">{data.metadata.name}</MetaRow>
-        <MetaRow label="based in">{data.metadata.based_in}</MetaRow>
-        <MetaRow label="interested in">
-          {data.metadata.interested_in.map((item) => <Tag>{item}</Tag>)}
-        </MetaRow>
-        <MetaRow label="currently">{data.metadata.currently}</MetaRow>
-        <MetaRow label="contact">
-          <Tag href={`mailto:${site.email}`}>email</Tag>
-          {isUrl(site.linkedin) && <Tag href={site.linkedin}>linkedin</Tag>}
-          <Tag href={site.github}>github</Tag>
-        </MetaRow>
-      </MetaTable>
-    </aside>
-    <div class="main">
-      <section class="bio">
-        <SectionLabel label="bio" as="h2" />
-        <p class="lead">{data.lead}</p>
-        <div class="bio-body">
-          <Content />
-        </div>
-      </section>
-      {entryGroups.map((group) => (
-        <section class="block">
-          <SectionLabel label={group.label} as="h2" />
-          <div class="entries">
-            {group.items.map((item) => <Entry {...item} />)}
-          </div>
-        </section>
-      ))}
-      {data.tools.length > 0 && (
-        <section class="block">
-          <SectionLabel label="tools" as="h2" />
-          <div class="tags">
-            {data.tools.map((tool) => <Tag>{tool}</Tag>)}
-          </div>
-        </section>
+<Base
+  description={page.data.subtitle}
+  section="writings"
+  sheetName="Writings"
+  firstCell={{ label: 'Entries', value: String(posts.length) }}
+>
+  <h1 class="visually-hidden">Writings</h1>
+  {latest && (
+    <article class="latest" aria-labelledby="latest-title">
+      <p class="kicker is-red">Latest</p>
+      <h2 id="latest-title" class="latest-title"><a href={postUrl(latest)}>{latest.data.title}</a></h2>
+      <p class="excerpt">{latest.data.description}</p>
+      <p class="meta-line">
+        <span>{topic(latest)}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={isoDate(latest.data.date)}>{monthYear(latest.data.date)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{minutes(latest)} min</span>
+      </p>
+      {latest.data.cover && (
+        <Drawing name={latest.data.cover} caption={`View A · ${latest.data.cover_caption ?? topic(latest)}`} />
       )}
-      {data.outside_work && (
-        <section class="block">
-          <SectionLabel label="outside work" as="h2" />
-          <p class="outside">{data.outside_work}</p>
-        </section>
-      )}
+      <div>
+        <a class="btn" href={postUrl(latest)}>
+          Read<span class="visually-hidden">: {latest.data.title}</span><span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </article>
+  )}
+  <section class="all" aria-labelledby="all-title">
+    <div class="all-head">
+      <h2 id="all-title" class="all-title">All writings</h2>
+      <a class="rss" href="/rss.xml">RSS<span aria-hidden="true"> ↗</span><span class="visually-hidden"> feed</span></a>
     </div>
-  </div>
+    {posts.length === 0 ? (
+      <p class="empty">{page.data.empty ?? 'First posts are on the way.'}</p>
+    ) : (
+      <div class="table-scroll" role="region" aria-labelledby="all-title" tabindex="0">
+        <table class="ruled-table writings">
+          <thead>
+            <tr>
+              <th scope="col">Title</th>
+              <th scope="col">Topic</th>
+              <th scope="col">Date</th>
+              <th scope="col" class="num">Min</th>
+            </tr>
+          </thead>
+          <tbody>
+            {posts.map((post) => (
+              <tr>
+                <td class="title-cell"><a href={postUrl(post)}>{post.data.title}</a></td>
+                <td class="mono">{topic(post)}</td>
+                <td class="mono"><time datetime={isoDate(post.data.date)}>{monthYear(post.data.date)}</time></td>
+                <td class="mono num">{minutes(post)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </section>
 </Base>
 
 <style>
-  .columns {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 48px;
-    align-items: flex-start;
-  }
-
-  .side {
-    flex: 1 1 340px;
-    max-width: 340px;
-    min-width: 0;
+  .latest {
     display: flex;
     flex-direction: column;
-    gap: 28px;
+    gap: 18px;
+    margin-bottom: 64px;
   }
 
-  .portrait {
-    box-sizing: content-box;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    border-radius: var(--radius-card);
-    border: 1px solid var(--line);
+  .latest .kicker {
+    margin-bottom: -6px;
   }
 
-  .main {
-    flex: 999 1 480px;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 48px;
+  .latest-title {
+    font-size: clamp(32px, 8.5vw, 42px);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
   }
 
-  .bio {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
+  .latest-title a {
+    text-decoration: none;
   }
 
-  .lead {
-    font-size: 20px;
-    line-height: 1.5;
-    max-width: 58ch;
-  }
-
-  .bio-body {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-  }
-
-  .bio-body :global(p) {
-    font-size: 18px;
+  .excerpt {
+    font-size: 19px;
     line-height: 1.65;
-    color: var(--text-body);
-    max-width: 62ch;
+    color: var(--body);
   }
 
-  .block {
+  .latest .drawing {
+    margin-top: 6px;
+  }
+
+  .all-head {
     display: flex;
-    flex-direction: column;
-    gap: 20px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 8px;
   }
 
-  .entries {
+  .all-title {
+    font-family: var(--font-label);
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .rss {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    text-underline-offset: 3px;
+  }
+
+  .rss:hover {
+    color: var(--accent);
+  }
+
+  .table-scroll:focus-visible {
+    outline-offset: 2px;
+  }
+
+  .writings {
+    min-width: 520px;
+  }
+
+  .writings th {
+    padding: 8px 10px 6px;
+    font-family: var(--font-label);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .writings td {
+    padding: 0 10px;
+    vertical-align: middle;
+  }
+
+  .writings .mono {
+    width: 1%;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    text-transform: uppercase;
+  }
+
+  .writings .num {
+    text-align: right;
+  }
+
+  .title-cell a {
     display: flex;
-    flex-direction: column;
-    gap: 22px;
+    align-items: center;
+    min-height: 48px;
+    padding: 8px 0;
+    font-size: 17px;
+    line-height: 1.35;
+    text-decoration: none;
   }
 
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+  .title-cell a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
-  .outside {
-    font-size: 16px;
+  .empty {
+    padding: 18px 0;
+    border-top: 1px solid var(--ink);
+    font-size: 19px;
     line-height: 1.65;
-    color: var(--text-body);
+    color: var(--body);
   }
 </style>

@@ -29,8 +29,8 @@ const about = defineCollection({
   schema: z.strictObject({
     title: z.string(),
     subtitle: z.string(),
-    photo: z.string(),
-    photo_alt: z.string(),
+    photo: z.string().optional(),
+    photo_alt: z.string().optional(),
     metadata: z.strictObject({
       name: z.string(),
       based_in: z.string(),
@@ -83,8 +83,21 @@ const blog = defineCollection({
     date: z.coerce.date(),
     draft: z.boolean().default(false),
     featured: z.boolean().default(false),
-    cover: z.string(),
+    cover: z.string().optional(),
+    cover_caption: z.string().optional(),
     code: z.url().optional(),
+    topic: z.string().optional(),
+    reading_time: z.number().int().positive().optional(),
+    revision: z.string().optional(),
+    revisions: z
+      .array(
+        z.strictObject({
+          rev: z.string(),
+          description: z.string(),
+          date: z.coerce.date(),
+        }),
+      )
+      .default([]),
   }),
 });
 

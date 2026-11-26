@@ -1,0 +1,15 @@
+---
+import { illustration } from '../lib/illustrations';
+
+interface Props {
+  name: string;
+  caption: string;
+}
+
+const { name, caption } = Astro.props;
+const svg = illustration(name);
+---
+<figure class="drawing">
+  <div class="drawing-media" set:html={svg} />
+  <figcaption class="caption">{caption}</figcaption>
+</figure>
