@@ -93,10 +93,10 @@ const elsewhere = [
               <td>
                 <span class="links">
                   {elsewhere.map((link, index) => (
-                    <>
+                    <span class="link-item">
                       {index > 0 && <span aria-hidden="true">·</span>}
                       <a href={link.href}>{link.label}</a>
-                    </>
+                    </span>
                   ))}
                   {!isUrl(site.linkedin) && (
                     <>
@@ -259,6 +259,16 @@ const elsewhere = [
     flex-wrap: wrap;
     align-items: center;
     column-gap: 8px;
+  }
+
+  .link-item {
+    display: inline-flex;
+    align-items: center;
+    column-gap: 8px;
+  }
+
+  .spec-table .link-item a {
+    justify-content: center;
   }
 
   .todo {
